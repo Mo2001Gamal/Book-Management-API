@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+
+    <div class="max-w-4xl mx-auto">
+
+        <h1 class="text-4xl font-bold text-center mb-8">
+            📚 Book Management
+        </h1>
+
+        <div class="bg-white p-6 rounded-lg shadow mb-6">
+
+            <input
+                id="title"
+                type="text"
+                placeholder="Book Title"
+                class="w-full border p-3 rounded mb-3"
+            >
+
+            <input
+                id="author"
+                type="text"
+                placeholder="Author"
+                class="w-full border p-3 rounded mb-3"
+            >
+
+            <input
+                id="price"
+                type="number"
+                placeholder="Price"
+                class="w-full border p-3 rounded mb-3"
+            >
+
+            <button
+                onclick="addBook()"
+                class="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700"
+            >
+                Add Book
+            </button>
+
+        </div>
+
+        <div id="books" class="space-y-4"></div>
+
+    </div>
+
+    <script>
+
+        let currentId = 1;
+
+        async function loadBooks() {
+
+            const response = await fetch(
+                "http://127.0.0.1:8001/books"
+            );
+
+            const books = await response.json();
+
+            const container =
+                document.getElementById("books");
+
+            container.innerHTML = "";
+
+            books.forEach(book => {
+
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-lg shadow flex justify-between items-center">
+
+                        <div>
+                            <h2 class="font-bold text-lg">
+                                ${book.title}
+                            </h2>
+
+                            <p>
+                                Author: ${book.author}
+                            </p>
+
+                            <p>
+                                Price: $${book.price}
+                            </p>
+                        </div>
+
+                        <div class="flex gap-2">
+
+                            <button
+                                onclick="updateBook(${book.id})"
+                                class="bg-yellow-500 text-white px-3 py-2 rounded"
+                            >
+                                Edit
+                            </button>
+
+                            <button
+                                onclick="deleteBook(${book.id})"
+                                class="bg-red-600 text-white px-3 py-2 rounded"
+                            >
+                                Delete
+                            </button>
+
+                        </div>
+
+                    </div>
+                `;
+            });
+        }
+
+        async function addBook() {
+
+            const title =
+                document.getElementById("title").value;
+
+            const author =
+                document.getElementById("author").value;
+
+            const price =
+                Number(document.getElementById("price").value);
+
+            if (!title || !author || !price) {
+
+                alert("Please fill all fields");
+                return;
+            }
+
+            await fetch(
+                "http://127.0.0.1:8001/books",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        id: currentId++,
+                        title,
+                        author,
+                        price
+                    })
+                }
+            );
+
+            document.getElementById("title").value = "";
+            document.getElementById("author").value = "";
+            document.getElementById("price").value = "";
+
+            loadBooks();
+        }
+
+        async function updateBook(id) {
+
+            const title =
+                prompt("Enter new title:");
+
+            const author =
+                prompt("Enter new author:");
+
+            const price =
+                prompt("Enter new price:");
+
+            if (!title || !author || !price) {
+                return;
+            }
+
+            await fetch(
+                `http://127.0.0.1:8001/books/${id}`,
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        id,
+                        title,
+                        author,
+                        price: Number(price)
+                    })
+                }
+            );
+
+            loadBooks();
+        }
+
+        async function deleteBook(id) {
+
+            await fetch(
+                `http://127.0.0.1:8001/books/${id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            loadBooks();
+        }
+
+        loadBooks();
+
+    </script>
+
+</body>
+</html>
